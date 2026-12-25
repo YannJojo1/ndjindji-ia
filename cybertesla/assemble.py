@@ -48,7 +48,7 @@ def lyrics(im, T, LY):
         s = (300 if big else 84); fw = 900 if big else 600
         while font(fw, int(s * k)).getlength(t) > 860 * k: s -= 2
         f = font(fw, int(s * k)); b = f.getbbox(t); acc = 0; rows.append((t, f, b, big)); tot += b[3] - b[1] + (24 if big else 20) * k
-    y0 = int(1545 * k - tot); X = int(70 * k); A = np.zeros((h - y0 + int(40 * k), w), np.float32); red = np.zeros_like(A); y = 0; oy = int(40 * k); n = 0
+    y0 = int(1545 * k - tot); X = int(70 * k); oy = int(190 * k); A = np.zeros((h - y0 + oy, w), np.float32); red = np.zeros_like(A); y = 0
     for i, (t, f, b, big) in enumerate(rows):
         d = q - i * .07; e = out(d / .22); bh = b[3] - b[1]
         if d > -.001:
@@ -64,6 +64,8 @@ def lyrics(im, T, LY):
     if left < .12: g = left / .12; A = dirblur(A, 90 * k * (1 - g)) * g; red *= g
     top = y0 - oy; R = im[top:top + A.shape[0]].astype(np.float32); A = A[:R.shape[0]]; red = red[:R.shape[0]]
     sm = cv2.resize(A, None, fx=1 / 8, fy=1 / 8, interpolation=cv2.INTER_AREA); sh = cv2.resize(cv2.GaussianBlur(sm, (0, 0), 3.2 * k), (w, R.shape[0])) * .8; R *= (1 - np.clip(sh * 1.25, 0, .85))[..., None]
+    m = min(q / .15, left / .12, 1); vy = np.clip(np.minimum(np.arange(R.shape[0]) / (185 * k), (oy + tot + 80 * k - np.arange(R.shape[0])) / (80 * k)), 0, 1); vx = np.clip((1080 * k - np.arange(w)) / (260 * k), 0, 1)
+    lum = R.mean(2, keepdims=True) / 255; R *= 1 - (.62 * m) * (vy * vy * (3 - 2 * vy))[:, None, None] * vx[None, :, None] * np.clip(lum * 1.6, .15, 1)      # n'assombrit que les zones claires
     g = np.clip((np.arange(R.shape[0]) - oy) / max(tot, 1), 0, 1)[:, None, None]; col = np.array([255, 252, 250], np.float32) * (1 - g) + np.array([200, 186, 174], np.float32) * g
     s = np.clip(1 - np.abs((np.arange(w)[None, :] - np.arange(R.shape[0])[:, None] * .4) / w - (q * 1.5 - .3)) * 9, 0, 1)[..., None]; col = col + (255 - col) * s       # reflet qui traverse
     R = R * (1 - A[..., None]) + col * A[..., None]; R = R * (1 - red[..., None]) + np.array([20, 22, 235], np.float32) * red[..., None]
