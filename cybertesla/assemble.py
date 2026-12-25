@@ -1,5 +1,6 @@
 """Montage final : finition, fumée, transitions, paroles synchronisées, son.
-usage : assemble.py DOSSIER_IMAGES audio.wav paroles.json sortie.mp4 [--w 2160] [--range 0,120] [--still 40,300]"""
+usage : assemble.py DOSSIER_IMAGES audio.wav paroles.json sortie.mp4 [--w 2160] [--range 0,120] [--still 40,300]
+CT_SIGN="RÉALISÉ PAR|NOM" ajoute une signature à la fin."""
 import sys, os, json, math, argparse, subprocess; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, cv2
 from multiprocessing import Pool
@@ -71,6 +72,20 @@ def lyrics(im, T, LY):
     R = R * (1 - A[..., None]) + col * A[..., None]; R = R * (1 - red[..., None]) + np.array([20, 22, 235], np.float32) * red[..., None]
     im[top:top + R.shape[0]] = np.clip(R, 0, 255).astype(np.uint8); return im
 
+SIGN = os.environ.get('CT_SIGN', '')          # « petite ligne|NOM », affichée sur la carte titre
+def signature(im, t):
+    """Signature centrée sous le titre ; reste allumée pendant le fondu au noir."""
+    if not SIGN or t < .62: return im
+    h, w = im.shape[:2]; k = w / 1080; small, name = SIGN.split('|'); d = t - .62; e = out(d / .45); al = min(d / .25, 1); y0 = int(1464 * k); H = int(190 * k); A = np.zeros((H, w), np.float32); red = np.zeros_like(A)
+    def line(txt, wt, s, tr_, y):
+        f = font(wt, int(s * k)); W = sum(f.getlength(c) + tr_ * k for c in txt) - tr_ * k; L = Image.new('L', (w, H), 0); D = ImageDraw.Draw(L); x = (w - W) / 2
+        for c in txt: D.text((x, y * k), c, font=f, fill=255, anchor='ls'); x += f.getlength(c) + tr_ * k
+        return np.asarray(L, np.float32) / 255
+    A = np.maximum(line(small, 600, 40, 9 + 10 * (1 - e), 58), line(name, 900, 84, 5 + 16 * (1 - e), 142)); c = w // 2; L = int(60 * k * e); red[int(162 * k):int(168 * k), c - L:c + L] = 1
+    sh = cv2.GaussianBlur(cv2.resize(A, None, fx=1 / 8, fy=1 / 8, interpolation=cv2.INTER_AREA), (0, 0), 4 * k); sh = np.clip(cv2.resize(sh, (w, H)) * 2.2, 0, .8) * np.clip(np.minimum(np.arange(H), H - 1 - np.arange(H)) / (30 * k), 0, 1)[:, None]
+    R = im[y0:y0 + H].astype(np.float32) * (1 - sh * al)[..., None]; s = np.clip(1 - np.abs(np.arange(w) / w - (d * 1.3 - .2)) * 9, 0, 1)[None, :, None]; col = np.array([240, 232, 226], np.float32); col = col + (255 - col) * s
+    A = (A * al)[..., None]; red = (red * al)[..., None]; R = R * (1 - A) + col * A; R = R * (1 - red) + np.array([20, 22, 235], np.float32) * red; im[y0:y0 + H] = np.clip(R, 0, 255).astype(np.uint8); return im
+
 def frame(a):
     f, src, W, LY = a; i = max(j for j, s in enumerate(START[:-1]) if s <= f); n = CUTS[i][0]; T = f / FPS; H = W * 16 // 9; q, r = f - START[i], START[i + 1] - f
     p = f'{src}/{n}/{f:04d}.exr'
@@ -89,7 +104,7 @@ def frame(a):
     if n == 's11' and 11 <= q < 15: im = im + 255 * math.exp(-(q - 11) * 1.0) * .7
     if n == 's15' and r < 14: im *= max((r - 3) / 11, 0)
     im = cv2.resize(np.clip(im, 0, 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_LANCZOS4); sm = cv2.GaussianBlur(im, (0, 0), W / 1080 * 1.3); im = cv2.addWeighted(im, 1.45, sm, -.45, 0)
-    im = lyrics(im, T, LY); g = np.random.default_rng(f).normal(0, 1, (H // 2, W // 2)).astype(np.float32); g = cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR) * 3.2
+    im = lyrics(im, T, LY); im = signature(im, q / FPS) if n == 's15' else im; g = np.random.default_rng(f).normal(0, 1, (H // 2, W // 2)).astype(np.float32); g = cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR) * 3.2
     return np.clip(im.astype(np.float32) + g[..., None], 0, 255).astype(np.uint8)
 
 if __name__ == '__main__':
