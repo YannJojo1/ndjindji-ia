@@ -95,7 +95,7 @@ if __name__ == '__main__':
     if a.still:
         I = [x for x in (frame((int(f), a.src, a.w, LY)) for f in a.still.split(',')) if x is not None]; cv2.imwrite(a.out, np.hstack(I)); sys.exit()
     f0, f1 = map(int, a.range.split(',')) if a.range else (0, N); H = a.w * 16 // 9
-    e = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{a.w}x{H}', '-r', str(FPS), '-i', '-', '-ss', str(f0 / FPS), '-t', str((f1 - f0) / FPS), '-i', a.audio, '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-af', f'afade=t=out:st={(f1 - f0) / FPS - .5}:d=.5', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', a.out], stdin=subprocess.PIPE)
+    e = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{a.w}x{H}', '-r', str(FPS), '-i', '-', '-ss', str(f0 / FPS), '-t', str((f1 - f0) / FPS), '-i', a.audio, '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-af', f'afade=t=out:st={(f1 - f0) / FPS - .5}:d=0.5', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', a.out], stdin=subprocess.PIPE)
     with Pool(a.j) as p:
         for f, x in enumerate(p.imap(frame, ((f, a.src, a.w, LY) for f in range(f0, f1)), chunksize=2), f0):
             if x is None: print('IMAGE MANQUANTE', f); x = np.zeros((H, a.w, 3), np.uint8)
