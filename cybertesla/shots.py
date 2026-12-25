@@ -444,6 +444,8 @@ def s13b():
             u, v = (a + .5 * (b % 2)) * st, b * st * .87
             if all((h := bv.ray_cast(Vector((u + x, v + y, 1)), Vector((0, 0, -1))))[0] is not None and h[0].z > .07 for x, y in ((0, 0), (.015, 0), (-.015, 0), (0, .015), (0, -.015))): e = add(bpy.data.objects.new('dia', di)); e.matrix_world = t_.matrix_world @ Matrix.Translation((u, v, .088)) @ Matrix.Rotation(R_.random(), 4, 'Z') @ Matrix.Scale(.0195, 4); e.parent = G; e.matrix_parent_inverse = Matrix.Translation((0, 0, -2.9)); cnt += 1
     print('diamants', cnt); cylinder(.07, .05, (0, -.05, 1.41), pl).parent = G; bpy.context.object.matrix_parent_inverse = Matrix.Translation((0, 0, -2.9))
+    for z, rx in ((1.375, .5), (1.285, 0)):                       # bélière
+        bpy.ops.mesh.primitive_torus_add(major_radius=.075, minor_radius=.02, major_segments=48, minor_segments=14, location=(0, -.05, z), rotation=(math.pi / 2, rx, .25 if rx else math.pi / 2.6)); q = bpy.context.object; bpy.ops.object.shade_smooth(); q.data.materials.append(pl); q.parent = G; q.matrix_parent_inverse = Matrix.Translation((0, 0, -2.9))
     area((-2.4, -3, 3), (0, 0, 1.2), (.3, 3), 130, ICE); area((2.6, -2.6, 1.4), (0, 0, 1.2), (.25, 3), 120); area((0, -3.4, 3.6), (0, 0, 1.2), (2, .3), 80); area((1.5, .9, .4), (0, 0, 1.0), (.3, 1.5), 45, RED); mv = tr(area((0, -2.5, .2), (0, 0, 1), (.12, 1.4), 60)); c, g = cam(lens=52, fstop=3.2)
     def up(t, T, k):
         G.rotation_euler = (.05 * math.sin(t * 3), .07 * math.sin(t * 2.6 + .4) * (1 - .4 * k), .22 * math.sin(t * 2.0)); mv.location.x = 2.4 * math.sin(t * 3.2 - 1); e = ease(t / 1.15); c.location = mix((-.75, -1.25, 2.35), (0, -4.5, 1.3), e) + Vector((0, .5 * inn((t - 1.2) / .75, 2), 0)); g.location = mix((-.55, 0, 2.05), (0, 0, 1.22), e)

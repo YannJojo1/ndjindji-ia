@@ -64,7 +64,7 @@ def lyrics(im, T, LY):
     if left < .12: g = left / .12; A = dirblur(A, 90 * k * (1 - g)) * g; red *= g
     top = y0 - oy; R = im[top:top + A.shape[0]].astype(np.float32); A = A[:R.shape[0]]; red = red[:R.shape[0]]
     sm = cv2.resize(A, None, fx=1 / 8, fy=1 / 8, interpolation=cv2.INTER_AREA); sh = cv2.resize(cv2.GaussianBlur(sm, (0, 0), 3.2 * k), (w, R.shape[0])) * .8; R *= (1 - np.clip(sh * 1.25, 0, .85))[..., None]
-    m = min(q / .15, left / .12, 1); vy = np.clip(np.minimum(np.arange(R.shape[0]) / (185 * k), (oy + tot + 80 * k - np.arange(R.shape[0])) / (80 * k)), 0, 1); vx = np.clip((1080 * k - np.arange(w)) / (260 * k), 0, 1)
+    m = min(q / .15, left / .12, 1); vy = np.clip(np.minimum(np.arange(R.shape[0]) / (185 * k), (oy + tot + 330 * k - np.arange(R.shape[0])) / (330 * k)), 0, 1); vx = np.clip((1080 * k - np.arange(w)) / (260 * k), 0, 1)
     lum = R.mean(2, keepdims=True) / 255; R *= 1 - (.62 * m) * (vy * vy * (3 - 2 * vy))[:, None, None] * vx[None, :, None] * np.clip(lum * 1.6, .15, 1)      # n'assombrit que les zones claires
     g = np.clip((np.arange(R.shape[0]) - oy) / max(tot, 1), 0, 1)[:, None, None]; col = np.array([255, 252, 250], np.float32) * (1 - g) + np.array([200, 186, 174], np.float32) * g
     s = np.clip(1 - np.abs((np.arange(w)[None, :] - np.arange(R.shape[0])[:, None] * .4) / w - (q * 1.5 - .3)) * 9, 0, 1)[..., None]; col = col + (255 - col) * s       # reflet qui traverse
@@ -84,7 +84,8 @@ def frame(a):
         if q < 5 and i: im = im + 255 * math.exp(-q * 1.1) * .85; z += .05 * math.exp(-q * .8)
     elif q < 4: im = dirblur(im, w * (.34, .17, .07, .025)[q], i % 2 == 0)
     if nx not in HARD and nx != 'fin' and r <= 3: im = dirblur(im, w * (.30, .12, .04)[r - 1], (i + 1) % 2 == 0)
-    if z > 1.001: im = zoom(im, z)
+    if n == 's13b': e = min(max((q / FPS - .25) / .8, 0), 1); im = zoom(im, z, 0, -h * .122 * e * e * (3 - 2 * e))      # dégage le pendentif au-dessus des paroles
+    elif z > 1.001: im = zoom(im, z)
     if n == 's11' and 11 <= q < 15: im = im + 255 * math.exp(-(q - 11) * 1.0) * .7
     if n == 's15' and r < 14: im *= max((r - 3) / 11, 0)
     im = cv2.resize(np.clip(im, 0, 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_LANCZOS4); sm = cv2.GaussianBlur(im, (0, 0), W / 1080 * 1.3); im = cv2.addWeighted(im, 1.45, sm, -.45, 0)
