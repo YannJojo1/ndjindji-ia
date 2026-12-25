@@ -296,13 +296,16 @@ def s09():
     return up
 
 def s10():
-    root, o, R = car(18); wheels(o)(0); R['Paint 1'].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .035; R['Paint 1'].node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.16, .165, .175, 1)
-    studio_floor(); V = tr(city(24, 110, 130, -8, (0, 360), 70, 9, 8)); G = tr(empty('defile')); led = ledmat(12); red = ledmat(6, RED)
-    for i in range(26): box((0, i * 3.4 - 60, 6.5), (5.5, .16, .05), red if i % 5 == 2 else led).parent = G
-    area((-3, -4, 3), (0, -1.6, .8), (.2, 4), 60, ICE); c, g = cam(lens=34)
+    """Capot : de longs tubes glissent sur la carrosserie ; la ville reste au loin et hors des reflets, sinon la voiture devient illisible."""
+    root, o, R = car(30); wheels(o)(0); beams(root, 260)
+    studio_floor(); V = tr(city(80, 190, 120, -10, (0, 360), 80, .9, 8)); G = tr(empty('defile')); led = ledmat(9); red = ledmat(5, RED)
+    for b in V.children: b.visible_glossy = False
+    for i in range(16): box((0, i * 5.2 - 50, 6.2), (6.5, .22, .05), red if i % 5 == 2 else led).parent = G
+    for x in (-3.4, 3.4): area((x, -2, 2.6), (0, -.8, .6), (.3, 5), 520, ICE)
+    c, g = cam(lens=36)
     def up(t, T, k):
-        G.location.y = 16 * t; V.rotation_euler[2] = .22 * t; e = ease(k); c.location = mix((-1.5, -3.7, 1.75), (1.0, -3.1, 1.35), e); g.location = mix((.15, -1.5, .55), (-.1, -1.2, .75), e)
-        c.constraints[0].influence = 1; c.data.lens = 34 - 6 * math.sin(k * math.pi)
+        G.location.y = 13 * t; V.rotation_euler[2] = .10 * t; e = ease(k); c.location = mix((-3.6, -6.0, 2.3), (1.9, -5.7, 1.45), e); g.location = mix((.1, -.7, .62), (0, -.7, .72), e)
+        c.data.lens = 36 + 5 * k
     return up
 
 def s11():
