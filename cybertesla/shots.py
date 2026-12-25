@@ -435,7 +435,7 @@ def s13b():
             s = i / (n - 1); a, b = P(max(s - .01, 0), sg), P(s + .01, sg); d = (b - a).normalized(); o = add(bpy.data.objects.new('m', L)); fwd = Vector((0, -1, 0)); y = fwd.cross(d).normalized(); z = d.cross(y).normalized(); M = Matrix((d, y, z)).transposed().to_4x4() @ Matrix.Rotation(.55, 4, 'X') @ Matrix.Rotation(.35, 4, 'Z'); o.matrix_world = Matrix.Translation(P(s, sg)) @ M; o.parent = G; o.matrix_parent_inverse = Matrix.Translation((0, 0, -2.9))
             for q in (-.6, 0, .6):
                 p = o.matrix_world @ Vector((.13 * math.sin(q), -.1 * math.cos(q), .028)); e = add(bpy.data.objects.new('dia', di)); e.matrix_world = Matrix.Translation(p) @ M @ Matrix.Scale(.019, 4); e.parent = G; e.matrix_parent_inverse = Matrix.Translation((0, 0, -2.9))
-    t_ = text('L2B', 'saira-condensed-latin-900-normal', 1.05, pl, .07, .014, (0, -.05, .92)); t_.parent = G; t_.matrix_parent_inverse = Matrix.Translation((0, 0, -2.9))
+    t_ = text('L2B', 'saira-condensed-latin-900-normal', 1.05, pl, .07, .014, (0, -.05, .985)); t_.parent = G; t_.matrix_parent_inverse = Matrix.Translation((0, 0, -2.9))
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); ev = t_.evaluated_get(dg); inv = t_.matrix_world.inverted(); st = .037
     from mathutils.bvhtree import BVHTree
     me = ev.to_mesh(); bv = BVHTree.FromPolygons([v.co.copy() for v in me.vertices], [tuple(p.vertices) for p in me.polygons]); cnt = 0
