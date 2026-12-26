@@ -16,6 +16,11 @@ DIR = {'2': ((10, 5), (27, 2), (38, 0)), '3': ((14, 1), (35, 0), (48, 0)),
 POUCE = ((.46, .40, -.79), (.26, .36, -.90), (.12, .40, -.91))
 
 
+def _doux(x):
+    x = np.clip(x, 0, 1)
+    return x * x * (3 - 2 * x)
+
+
 def _vers(a, b):
     """Plus courte rotation qui amène la direction a sur b."""
     a, b = a / np.linalg.norm(a), np.asarray(b, float) / np.linalg.norm(b)
@@ -139,7 +144,7 @@ def construire(coll, decal=(0, 2.95, -2.1), subdiv=3):
         t = q @ ab / (ab @ ab)
         dist = np.abs(q[:, 0] * ab[1] - q[:, 1] * ab[0]) / np.linalg.norm(ab)
         h += (.0023 * np.exp(-(dist / .017) ** 2)
-              * np.clip(t / .3, 0, 1) * np.clip((1.02 - t) / .25, 0, 1))
+              * _doux((t + .1) / .7) * _doux((1.05 - t) / .4))
     V += N * (h * np.clip(-N[:, 1], 0, 1))[:, None]
     fin.vertices.foreach_set('co', (V * ECH).ravel())
     for p in fin.polygons:
