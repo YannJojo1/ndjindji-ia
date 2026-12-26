@@ -27,7 +27,7 @@ Testé avec `bpy` 5.3.1 sous Python 3.13 (Linux, sans carte graphique).
 Film complet (reprise automatique : relancer la même commande) :
 
     python film.py tous images --pct 33 --spp 12 --pas 2   # animatique
-    python film.py tous images_hd --pct 100 --spp 96       # final 1080 x 1920
+    python film.py tous images_hd --pct 100 --spp 24       # final 1080 x 1920
     python film.py tous images_4k --pct 200 --spp 96 --gpu # 4K, non testé
 
 Musique puis montage (depuis ce dossier) :

@@ -252,6 +252,8 @@ def main():
     ap.add_argument('--spp', type=int, default=96)
     ap.add_argument('--pas', type=int, default=1)
     ap.add_argument('--image', type=float, help='0..1 : une seule image du plan')
+    ap.add_argument('--flou', action='store_true',
+                    help='flou de mouvement (bien plus lent)')
     ap.add_argument('--gpu', action='store_true', help='carte graphique')
     a = ap.parse_args()
     os.makedirs(a.dossier, exist_ok=True)
@@ -271,7 +273,7 @@ def main():
         if a.gpu:
             studio.carte_graphique()
         construire(p, N)
-        s.render.use_motion_blur = a.pct >= 60 and a.image is None
+        s.render.use_motion_blur = a.flou
         s.render.motion_blur_shutter = .5
         t = time.time()
         for f, path in todo:
