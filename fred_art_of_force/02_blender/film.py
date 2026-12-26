@@ -113,7 +113,7 @@ def construire(p, N):
         e = sb((3, -20, 5), (5, 3), 520, WARM, (0, 0, 1), 'eclat')
         fondu(e, [(20, 0), (N, 1)])
         cam(N, [(0, -42, 4.4), (0, -30, 3.4)], [(0, 6, 4.6), (0, 6, 3.4)], 44,
-            .16, [(0, 40, 4)] * 2)
+            .035, [(0, 44, 4)] * 2)
 
     elif p in ('P03', 'P04'):
         decors.eau(-2.2, N)
@@ -204,8 +204,8 @@ def construire(p, N):
         sb((22, 20, 10), (3, 24), 4200, COLD, (0, 4, 2), 'lisere')
         if p == 'P10':
             manche.location.z = 0
-            sb((-26, 12, 30), (3, 24), 6500, WARM, (0, 3, 22), 'haut')
-            sb((9, -30, 34), (2.5, 24), 2600, COLD, (9, 0, 20), 'revers')
+            sb((-26, 12, 30), (5, 26), 24000, WARM, (0, 3, 22), 'haut')
+            sb((9, -30, 34), (3, 26), 7000, COLD, (9, 0, 20), 'revers')
             cam(N, [(-10, -44, 34), (-8, -44, 16)], [(2, 3, 32), (1, 3, 11)],
                 50, 1.2, [(0, -1, 30), (0, -1, 10)])
         else:
@@ -225,8 +225,15 @@ def construire(p, N):
         decors.eau(EAU, N, 0)
         pose(root, -12, -14)
         a = sb((-3, -20, 2.6), (15, 5), 900, WARM, (0, 0, 1.1), 'face')
-        key(a, 'location', [(0, (-22, -15, 2.6)), (62, (-3, -20, 2.6)),
-                            (N, (-2, -20, 2.6))])
+        # la boîte suit la direction miroir de la caméra : la manille reste
+        # allumée jusqu'à la dernière image
+        def miroir(az):
+            m = math.radians(-28 - az)
+            return (20.2 * math.sin(m), -20.2 * math.cos(m), 2.6)
+        key(a, 'location', [(0, (9, -18, 2.6)), (52, miroir(-1.5)),
+                            (N, miroir(5.5))])
+        k = a.constraints.new('TRACK_TO')
+        k.target, k.track_axis, k.up_axis = root, 'TRACK_NEGATIVE_Z', 'UP_Y'
         b = sb((-9, -5, 9), (3, 8), 900, WARM, (0, 0, 1.1), 'cle')
         c = sb((10, 0, 7), (1.2, 9), 700, COLD, (0, 1, 1), 'lisere')
         d = sb((0, 10, 17), (12, 2), 1300, COLD, (0, 4, 0), 'contre')
