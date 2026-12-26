@@ -2,6 +2,7 @@
 import math
 
 import bpy
+from mathutils import Vector
 import main3d
 import numpy as np
 
@@ -98,10 +99,46 @@ def particules(n, box, frames, r=.012, seed=4):
         o.keyframe_insert('location', frame=frames + 40)
 
 
-def bras(M):
+def couture(bouton, parent):
+    """Quatre trous et deux points de fil sur la face d'un bouton."""
+    def mat(nom, c, rug):
+        m = bpy.data.materials.get(nom) or bpy.data.materials.new(nom)
+        if not m.node_tree:
+            m.use_nodes = True
+        q = m.node_tree.nodes['Principled BSDF']
+        q.inputs['Base Color'].default_value = (*c, 1)
+        q.inputs['Roughness'].default_value = rug
+        q.inputs['Specular IOR Level'].default_value = .1
+        return m
+    trou, fil = mat('trou', (0, 0, 0), 1), mat('fil', (.05, .048, .045), .7)
+    rot = bouton.rotation_euler.to_matrix()
+    ext = rot @ Vector((0, 0, 1))
+    s = 1 if ext.y < 0 else -1                  # face tournée vers la caméra
+
+    def pose(o, x, y, z, m):
+        o.location = bouton.location + rot @ Vector((x, y, s * z))
+        o.data.materials.append(m)
+        o.parent = parent
+        for p in o.data.polygons:
+            p.use_smooth = True
+    for x in (-.105, .105):
+        for y in (-.105, .105):
+            bpy.ops.mesh.primitive_cylinder_add(
+                radius=.058, depth=.01, rotation=bouton.rotation_euler)
+            pose(bpy.context.object, x, y, .062, trou)
+        for d in (-.018, .018):
+            bpy.ops.mesh.primitive_uv_sphere_add(
+                radius=1, rotation=bouton.rotation_euler)
+            o = bpy.context.object
+            o.scale = (.02, .13, .035)
+            pose(o, x + d, 0, .066, fil)
+
+
+def bras(M, gros_plan=False):
     """Manche de costume noir et main droite (main3d.py).
 
     Le poignet est vertical, centré dans l'ovale du bracelet.
+    gros_plan : tissage en sergé et boutons percés, cousus (plan 10).
     """
     cx, cy = 0, 3.85
 
@@ -122,8 +159,13 @@ def bras(M):
                 F.append((j * n + i, j * n + q, (j + 1) * n + q, (j + 1) * n + i))
         me = bpy.data.meshes.new(name)
         me.from_pydata(V, [], F)
+        uv = me.uv_layers.new(name='UVMap').data     # à plat : arc, hauteur
         for p in me.polygons:
             p.use_smooth = True
+            j, i = divmod(p.index, n)
+            for li, (di, dj) in zip(p.loop_indices,
+                                    ((0, 0), (1, 0), (1, 1), (0, 1))):
+                uv[li].uv = (2 * math.pi * (i + di) / n * 4.9, rows[j + dj][0])
         o = bpy.data.objects.new(name, me)
         me.materials.append(mat)
         _coll().objects.link(o)
@@ -150,6 +192,12 @@ def bras(M):
     l.new(co.outputs['Object'], wa.inputs['Vector'])
     l.new(wa.outputs['Fac'], bu.inputs['Height'])
     l.new(bu.outputs[0], b.inputs['Normal'])
+
+    if gros_plan:
+        l.new(co.outputs['UV'], wa.inputs['Vector'])
+        wa.inputs['Scale'].default_value = 7
+        wa.inputs['Distortion'].default_value = .4
+        bu.inputs['Strength'].default_value = .3
 
     main3d.construire(_coll())
 
@@ -182,6 +230,8 @@ def bras(M):
         k.data.materials.append(corne)
         k.parent = manche
         k.location.x, k.location.y = ax * math.cos(th), cy + by * math.sin(th)
+        if gros_plan:
+            couture(c, manche)
     torse = tube('torse', [(z, 13, 8) for z in np.linspace(-20, 80, 130)],
                  tissu, plis=.01)
     torse.location = (19.5, 3, 0)

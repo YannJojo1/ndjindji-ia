@@ -199,17 +199,25 @@ def construire(p, N):
             [(0, 0, 1.4)] * 2)
 
     elif p in ('P10', 'P11', 'P12'):
-        manche = decors.bras(M)
+        manche = decors.bras(M, gros_plan=p == 'P10')
         pose(root, 5, 0, -.35)
         root.rotation_euler.y = math.radians(5)   # il glisse vers la main
         k = sb((-24, -7, 4), (4, 46), 24000, WARM, (0, 3, -6), 'laterale')
         sb((24, 5, -2), (2.5, 40), 6500, COLD, (0, 4, -5), 'lisere')
         if p == 'P10':
             manche.location, manche.scale = COUVRE, AMPLE
-            sb((-26, 12, 30), (5, 26), 24000, WARM, (0, 3, 22), 'haut')
-            sb((9, -30, 34), (3, 26), 7000, COLD, (9, 0, 20), 'revers')
-            cam(N, [(-10, -44, 34), (-8, -44, 16)], [(2, 3, 34), (1, 3, 14)],
-                50, 1.2, [(0, -1, 30), (0, -1, 10)])
+            # au plus près des boutons ; un reflet glisse sur le drap
+            k.data.energy = 5000
+            g = sb((-22, -9, 13), (2.5, 2.5), 420, WARM, (-3, 1, 3), 'glisse')
+            g.data.spread = math.radians(17)
+            v = bpy.data.objects.new('vise', None)
+            bpy.context.scene.collection.objects.link(v)
+            key(v, 'location', [(-10, (-3, 0, 9.5)), (N + 25, (-3, 0, .5))])
+            t = g.constraints.new('TRACK_TO')
+            t.target, t.track_axis, t.up_axis = v, 'TRACK_NEGATIVE_Z', 'UP_Y'
+            sb((9, -30, 20), (3, 26), 2200, COLD, (4, 0, 4), 'revers')
+            cam(N, [(-15, -17, 9), (-12, -20, 4)], [(-2.7, 1, 4.6), (-2.3, 1, 2.6)],
+                62, 1.2, [(-4.2, 0, 4.2), (-4.2, 0, 2)])
         else:
             g = sb((7, -21, -6.5), (15, 9), 1150, WARM, (0, 0, -.3), 'manille',
                    bord=.5)
