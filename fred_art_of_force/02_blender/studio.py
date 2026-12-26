@@ -23,6 +23,25 @@ def reset(w=1080, h=1920, pct=100, samples=64, fps=25):
     return s
 
 
+def carte_graphique():
+    """Active la première interface de calcul disponible, sinon s'arrête."""
+    pr = bpy.context.preferences.addons['cycles'].preferences
+    for kind in ('OPTIX', 'CUDA', 'HIP', 'ONEAPI', 'METAL'):
+        try:
+            pr.compute_device_type = kind
+        except TypeError:
+            continue
+        pr.get_devices()
+        dev = [d for d in pr.devices if d.type == kind]
+        if dev:
+            for d in pr.devices:
+                d.use = d.type == kind
+            bpy.context.scene.cycles.device = 'GPU'
+            print('Carte graphique :', kind, [d.name for d in dev], flush=True)
+            return
+    raise SystemExit('Aucune carte graphique compatible : relancez sans --gpu.')
+
+
 def world(seen, fill=(0, 0, 0), ceiling=0.):
     """Fond `seen` vu par la caméra ; `fill` reflété par les métaux.
 
@@ -58,10 +77,38 @@ def aim(o, target):
         '-Z', 'Y').to_euler()
 
 
-def softbox(loc, size, power, color=(1, 1, 1), target=(0, 0, 0), name='box'):
+def _bords_doux(d, bord):
+    """Diffuseur réel : l'intensité décroît vers les bords de la boîte."""
+    if not d.node_tree:
+        d.use_nodes = True
+    n, l = d.node_tree.nodes, d.node_tree.links
+    em = next(x for x in n if x.type == 'EMISSION')
+    geo, sep = n.new('ShaderNodeNewGeometry'), n.new('ShaderNodeSeparateXYZ')
+    l.new(geo.outputs['Parametric'], sep.inputs[0])
+    prod = n.new('ShaderNodeMath')
+    prod.operation = 'MULTIPLY'
+    for i, ax in enumerate('XY'):
+        sub, ab, mr = (n.new('ShaderNodeMath'), n.new('ShaderNodeMath'),
+                       n.new('ShaderNodeMapRange'))
+        sub.operation, sub.inputs[1].default_value = 'SUBTRACT', .5
+        ab.operation = 'ABSOLUTE'
+        mr.interpolation_type = 'SMOOTHSTEP'
+        mr.inputs['From Min'].default_value = .5
+        mr.inputs['From Max'].default_value = .5 - bord
+        l.new(sep.outputs[ax], sub.inputs[0])
+        l.new(sub.outputs[0], ab.inputs[0])
+        l.new(ab.outputs[0], mr.inputs['Value'])
+        l.new(mr.outputs[0], prod.inputs[i])
+    l.new(prod.outputs[0], em.inputs['Strength'])
+
+
+def softbox(loc, size, power, color=(1, 1, 1), target=(0, 0, 0), name='box',
+            bord=0.):
     d = bpy.data.lights.new(name, 'AREA')
     d.shape, d.size, d.size_y = 'RECTANGLE', *size
     d.energy, d.color = power, color
+    if bord:
+        _bords_doux(d, bord)
     o = bpy.data.objects.new(name, d)
     o.location = loc
     aim(o, target)

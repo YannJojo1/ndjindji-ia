@@ -9,9 +9,9 @@ sont pas versés dans ce dépôt.
 | Phase | État |
 |---|---|
 | 1. Analyse, 2. Storyboard | validées |
-| 3. Bracelet, matériaux, éclairage d'essai | faits, à valider |
-| 4. Décors, animation, rendu | à faire |
-| 5. Montage, musique, After Effects | à faire (voix en cours) |
+| 3. Bracelet, matériaux, éclairage | validés |
+| 4. Décors, animation | faits (bras = doublure provisoire) ; rendu final à faire |
+| 5. Montage, musique, voix | animatique ; script After Effects écrit, **non testé** |
 | 6. Contrôle qualité, exports | à faire |
 
 ## Exécution
@@ -23,6 +23,21 @@ Testé avec `bpy` 5.3.1 sous Python 3.13 (Linux, sans carte graphique).
     python test_fidelite.py fidelite.png 100 64   # même cadrage que la photo
     python lookdev.py packshot packshot.png 100 96
     python lookdev.py macro macro.png 100 96
+
+Film complet (reprise automatique : relancer la même commande) :
+
+    python film.py tous images --pct 33 --spp 12 --pas 2   # animatique
+    python film.py tous images_hd --pct 100 --spp 96       # final 1080 x 1920
+    python film.py tous images_4k --pct 200 --spp 96 --gpu # 4K, non testé
+
+Musique puis montage (depuis ce dossier) :
+
+    python 04_audio/musique.py audio
+    python 06_montage/montage.py --images images_hd --audio audio --voix voix_45s.wav \
+        --logo logo.jpg --police jost300.ttf --sortie film.mp4
+
+Police : Jost Light (licence OFL). After Effects : Fichier > Scripts >
+`05_ae/build_project.jsx`, puis choisir le dossier du projet.
 
 Voix (Python 3.11, environnement séparé) :
 
