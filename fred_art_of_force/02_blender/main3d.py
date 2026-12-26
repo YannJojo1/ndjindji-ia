@@ -3,6 +3,7 @@ subdivision, tendons et peau. Voir prep_main.py pour l'origine des données."""
 import math
 import os
 
+import bmesh
 import bpy
 import numpy as np
 
@@ -108,6 +109,13 @@ def construire(coll, decal=(0, 2.95, -2.1), subdiv=3):
     me.from_pydata(P.tolist(), [], d['F'].tolist())
     lay = me.uv_layers.new(name='UV')
     lay.data.foreach_set('uv', d['uv'][d['U'].ravel()].ravel())
+    # l'avant-bras s'arrête dans la manche
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.delete(bm, context='VERTS',
+                     geom=[v for v in bm.verts if v.co.z > .62])
+    bm.to_mesh(me)
+    bm.free()
     o = bpy.data.objects.new('main', me)
     coll.objects.link(o)
     s = o.modifiers.new('s', 'SUBSURF')

@@ -26,6 +26,7 @@ PLANS = {'P01': (0, 3), 'P02': (3, 7), 'P03': (7, 10), 'P04': (10, 13),
          'P13': (37, 41)}
 WARM, COLD = (1, .9, .76), (.82, .9, 1)
 EAU = -.98
+COUVRE, AMPLE = (0, -1.2, -1.9), (1.13, 1.13, 1)   # manche baissée
 
 
 def key(o, prop, seq):
@@ -204,16 +205,18 @@ def construire(p, N):
         k = sb((-24, -7, 4), (4, 46), 24000, WARM, (0, 3, -6), 'laterale')
         sb((24, 5, -2), (2.5, 40), 6500, COLD, (0, 4, -5), 'lisere')
         if p == 'P10':
-            manche.location.z = 0
+            manche.location, manche.scale = COUVRE, AMPLE
             sb((-26, 12, 30), (5, 26), 24000, WARM, (0, 3, 22), 'haut')
             sb((9, -30, 34), (3, 26), 7000, COLD, (9, 0, 20), 'revers')
-            cam(N, [(-10, -44, 34), (-8, -44, 16)], [(2, 3, 32), (1, 3, 11)],
+            cam(N, [(-10, -44, 34), (-8, -44, 16)], [(2, 3, 34), (1, 3, 14)],
                 50, 1.2, [(0, -1, 30), (0, -1, 10)])
         else:
             g = sb((1, -22, -7.5), (17, 9), 1150, WARM, (0, 0, -.3), 'manille')
             if p == 'P11':
-                key(manche, 'location', [(0, (0, -.35, -1.9)),
-                                         (48, (0, 0, 1.7)), (N, (0, 0, 1.75))])
+                key(manche, 'location', [(0, COUVRE), (48, (0, 0, 1.7)),
+                                         (N, (0, 0, 1.75))])
+                # la manche reste ample tant qu'elle recouvre le bracelet
+                key(manche, 'scale', [(0, AMPLE), (30, AMPLE), (54, (1, 1, 1))])
                 fondu(g, [(8, .1), (50, 1)])
                 cam(N, [(-7, -34, 7), (-5, -33, 4.5)], [(0, 2, 1.0), (0, 2, -2.6)],
                     42, .9, [(0, -.3, 0)] * 2)

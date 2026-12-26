@@ -153,7 +153,7 @@ def bras(M):
 
     main3d.construire(_coll())
 
-    zs = np.linspace(0, 44, 180)
+    zs = np.linspace(0, 75, 300)
     ext = [(z, 4.75 + .035 * z, 4.35 + .04 * z) for z in zs]
     rows = [(1.5, 4.4, 4.0), (.05, 4.5, 4.1), (0, 4.62, 4.22)] + ext
     manche = tube('manche', rows, tissu, plis=.012)
@@ -182,7 +182,7 @@ def bras(M):
         k.data.materials.append(corne)
         k.parent = manche
         k.location.x, k.location.y = ax * math.cos(th), cy + by * math.sin(th)
-    torse = tube('torse', [(z, 13, 8) for z in np.linspace(-20, 50, 90)],
+    torse = tube('torse', [(z, 13, 8) for z in np.linspace(-20, 80, 130)],
                  tissu, plis=.01)
     torse.location = (19.5, 3, 0)
     return manche
