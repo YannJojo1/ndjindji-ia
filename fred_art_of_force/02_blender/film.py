@@ -218,6 +218,10 @@ def construire(p, N):
                                          (N, (0, 0, 1.75))])
                 # la manche reste ample tant qu'elle recouvre le bracelet
                 key(manche, 'scale', [(0, AMPLE), (30, AMPLE), (54, (1, 1, 1))])
+                # léger décollement vers la caméra au passage du bracelet, sinon
+                # les disques traversent le tissu (images 20 à 30)
+                key(manche, 'delta_location', [(12, (0, 0, 0)), (21, (0, -.4, 0)),
+                                               (29, (0, -.4, 0)), (40, (0, 0, 0))])
                 fondu(g, [(8, .1), (50, 1)])
                 cam(N, [(-7, -34, 7), (-5, -33, 4.5)], [(0, 2, 1.0), (0, 2, -2.6)],
                     42, .9, [(0, -.3, 0)] * 2)
