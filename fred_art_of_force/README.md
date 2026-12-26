@@ -49,3 +49,6 @@ Voix (Python 3.11, environnement séparé) :
 
 - L'arrière du fermoir et les poinçons ne sont pas modélisés, faute de photo.
 - Proportions relevées sur une seule photo ; aucune cote réelle.
+
+Main et avant-bras : maillage et texture MakeHuman, licence CC0 (paquet npm
+`ara3d-data`), préparés par `02_blender/prep_main.py`.

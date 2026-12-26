@@ -1,7 +1,8 @@
-"""Décors : eau noire, monolithes, ligne d'or, particules, doublure du bras."""
+"""Décors : eau noire, monolithes, ligne d'or, particules, bras."""
 import math
 
 import bpy
+import main3d
 import numpy as np
 
 
@@ -98,7 +99,7 @@ def particules(n, box, frames, r=.012, seed=4):
 
 
 def bras(M):
-    """DOUBLURE provisoire : manche, poignet et main très peu éclairés.
+    """Manche de costume noir et main droite (main3d.py).
 
     Le poignet est vertical, centré dans l'ovale du bracelet.
     """
@@ -128,14 +129,6 @@ def bras(M):
         _coll().objects.link(o)
         return o
 
-    peau = bpy.data.materials.new('peau')
-    if not peau.node_tree:
-        peau.use_nodes = True
-    b = peau.node_tree.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = (.17, .075, .042, 1)
-    b.inputs['Roughness'].default_value = .46
-    b.inputs['Subsurface Weight'].default_value = .12
-    b.inputs['Subsurface Radius'].default_value = (.5, .2, .1)
     tissu = bpy.data.materials.new('laine_noire')
     if not tissu.node_tree:
         tissu.use_nodes = True
@@ -152,42 +145,13 @@ def bras(M):
     wa.bands_direction = 'DIAGONAL'
     wa.inputs['Scale'].default_value = 5
     wa.inputs['Distortion'].default_value = 1.2
-    bu.inputs['Strength'].default_value = .25
+    bu.inputs['Strength'].default_value = .1
     bu.inputs['Distance'].default_value = .05
     l.new(co.outputs['Object'], wa.inputs['Vector'])
     l.new(wa.outputs['Fac'], bu.inputs['Height'])
     l.new(bu.outputs[0], b.inputs['Normal'])
 
-    # main : volumes fusionnés par remaillage
-    bpy.ops.object.select_all(action='DESELECT')
-    parts = []
-
-    def ell(p, s, r=(0, 0, 0)):
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20,
-                                             radius=1, location=p, rotation=r)
-        o = bpy.context.object
-        o.scale = s
-        parts.append(o)
-    ell((cx, cy, 6), (3.35, 2.75, 14))
-    ell((cx, cy + .1, -7.5), (4.1, 1.9, 5.2))
-    ell((cx, cy, -4.2), (3.5, 2.2, 4))
-    for i, (dx, L) in enumerate(((-2.9, 4.2), (-1., 4.9), (1., 4.7), (2.8, 3.7))):
-        ell((cx + dx, cy - .5, -12.2), (.95, .95, L * .62), (.16, 0, 0))
-        ell((cx + dx, cy - 1.7, -12 - L * .95), (.86, .86, L * .5), (.5, 0, 0))
-    ell((cx - 4.1, cy - 1.0, -7.2), (1.1, 1.15, 3.4), (.1, .42, 0))
-    ell((cx - 5.0, cy - 1.5, -10.4), (.92, .92, 2.3), (.25, .1, 0))
-    for o in parts:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = parts[0]
-    bpy.ops.object.join()
-    main = bpy.context.object
-    main.name = 'main_doublure'
-    r = main.modifiers.new('r', 'REMESH')
-    r.mode, r.voxel_size, r.use_smooth_shade = 'VOXEL', .16, True
-    s = main.modifiers.new('s', 'SMOOTH')
-    s.factor, s.iterations = .6, 14
-    main.data.materials.clear()
-    main.data.materials.append(peau)
+    main3d.construire(_coll())
 
     zs = np.linspace(0, 44, 180)
     ext = [(z, 4.75 + .035 * z, 4.35 + .04 * z) for z in zs]
@@ -203,10 +167,16 @@ def bras(M):
         z, th = 1.6 + 1.75 * i, math.radians(218)
         ax, by = 4.8 + .035 * z, 4.4 + .04 * z
         bpy.ops.mesh.primitive_torus_add(
-            major_radius=.52, minor_radius=.2,
+            major_radius=.44, minor_radius=.17,
             location=(ax * math.cos(th), by * math.sin(th), z),
             rotation=(math.pi / 2, 0, th + math.pi / 2))
         k = bpy.context.object
+        bpy.ops.mesh.primitive_cylinder_add(radius=.46, depth=.12, location=k.location,
+                                            rotation=k.rotation_euler)
+        c = bpy.context.object
+        c.data.materials.append(corne)
+        c.parent = manche
+        c.location.x, c.location.y = ax * math.cos(th), cy + by * math.sin(th)
         for p in k.data.polygons:
             p.use_smooth = True
         k.data.materials.append(corne)
