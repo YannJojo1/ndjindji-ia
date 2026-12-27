@@ -67,7 +67,7 @@ grain = [rng.normal(0, 1.5, (H, W, 1)).astype(np.float32) for _ in range(8)]
 
 # Plans (s) où l'horizon de l'eau se devine dans le noir (3/255) : pied de
 # courbe adouci pour retrouver un noir plein, sans toucher aux reflets.
-NOIR_PLEIN = [(10, 13), (19, 22)]
+NOIR_PLEIN = [(10, 13), (19, 22), (25, 28)]
 
 
 def etalonner(im, t):
