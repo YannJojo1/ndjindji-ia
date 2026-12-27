@@ -10,7 +10,7 @@ sont pas versés dans ce dépôt.
 |---|---|
 | 1. Analyse, 2. Storyboard | validées |
 | 3. Bracelet, matériaux, éclairage | validés |
-| 4. Décors, animation | faits (bras = doublure provisoire) ; rendu final à faire |
+| 4. Décors, animation | faits ; rendu final 1080 x 1920 en cours |
 | 5. Montage, musique, voix | animatique ; script After Effects écrit, **non testé** |
 | 6. Contrôle qualité, exports | à faire |
 
@@ -28,6 +28,7 @@ Film complet (reprise automatique : relancer la même commande) :
 
     python film.py tous images --pct 33 --spp 12 --pas 2   # animatique
     python film.py tous images_hd --pct 100 --spp 24       # final 1080 x 1920
+    # P10 (tissu en gros plan) : à rendre avec --spp 64
     python film.py tous images_4k --pct 200 --spp 96 --gpu # 4K, non testé
 
 Musique puis montage (depuis ce dossier) :
@@ -35,6 +36,7 @@ Musique puis montage (depuis ce dossier) :
     python 04_audio/musique.py audio
     python 06_montage/montage.py --images images_hd --audio audio --voix voix_45s.wav \
         --logo logo.jpg --police jost300.ttf --sortie film.mp4
+    python 06_montage/versions.py film.mp4 jost300.ttf livraison   # 4 versions
 
 Police : Jost Light (licence OFL). After Effects : Fichier > Scripts >
 `05_ae/build_project.jsx`, puis choisir le dossier du projet.
