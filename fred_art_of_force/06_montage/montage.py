@@ -65,8 +65,15 @@ vign = 1 - .30 * np.clip(np.hypot((xx / W - .5) * 1.1, (yy / H - .5) * 1.25) - .
 grain = [rng.normal(0, 1.5, (H, W, 1)).astype(np.float32) for _ in range(8)]
 
 
-def etalonner(im):
+# Plans (s) où l'horizon de l'eau se devine dans le noir (3/255) : pied de
+# courbe adouci pour retrouver un noir plein, sans toucher aux reflets.
+NOIR_PLEIN = [(19, 22)]
+
+
+def etalonner(im, t):
     x = np.asarray(im, np.float32)
+    if any(a <= t < b for a, b in NOIR_PLEIN):
+        x = np.maximum(x - 5.5 * np.exp(-x / 14), 0)
     # halo : seulement les hautes lumières, à faible dose
     p = im.resize((W // 4, H // 4), Image.BILINEAR)
     h = np.clip(np.asarray(p, np.float32) - 165, 0, 90) * 1.6
@@ -101,7 +108,7 @@ for i in range(NB):
             im = Image.open(f).convert('RGB')
             if im.size != (W, H):
                 im = im.resize((W, H), Image.LANCZOS)
-            cour = etalonner(im)
+            cour = etalonner(im, t)
         else:
             manq += 1
         x = cour * lisse(t, 0, .6)
