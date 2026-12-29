@@ -54,6 +54,7 @@ def glyph(t,x0,z0,ww,hh,d,m,y=0,bev=.02,flat=False,fo=None):
         v.co=(X,Z,D) if flat else (X,y-D,Z)
     me.materials.clear(); me.materials.append(m)
     ob=bpy.data.objects.new(t,me); sc.collection.objects.link(ob)
+    if t=='G': bev*=float(os.environ.get('GB','.25'))
     if bev:
         wd=ob.modifiers.new('w','WELD'); wd.merge_threshold=.0004
         bv=ob.modifiers.new('b','BEVEL'); bv.width=bev; bv.segments=3; bv.limit_method='ANGLE'; bv.angle_limit=.6

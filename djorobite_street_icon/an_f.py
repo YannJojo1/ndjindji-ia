@@ -86,7 +86,7 @@ def nine(ac=1.1,back=True):
     return o
 def hearse():
     m=black(); word('CORB',-2.6,3.0,5.2,2.75,1.2,m,.12); word('ILL',-2.6,.05,5.2,2.75,1.2,m,.12); word('ARD',-2.6,-2.9,5.2,2.75,1.2,m,.12); plane((0,0,-2.92),80,wet()); h=glow('hl',60,(1,.96,.9))
-    for x in(-1.69,1.69): bpy.ops.mesh.primitive_cylinder_add(radius=.3,depth=.12,location=(x,-1.35,-2.3),rotation=(math.pi/2,0,0)); bpy.context.object.data.materials.append(h)
+    for x in(-1.69,1.69): bpy.ops.mesh.primitive_cylinder_add(vertices=160,radius=.3,depth=.12,location=(x,-1.35,-2.3),rotation=(math.pi/2,0,0)); bpy.context.object.data.materials.append(h)
     a=light((0,7,2),(0,0,1),5,2600,VIO); b=light((-5,-12,7),(0,0,1),1.2,900,sy=9); light((6,-5,4),(0,0,1),.8,600,sy=9); fog(.035,(0,2,3),(24,22,14)); accent(2.35,-2.35,.35,coral(2),y=-.75,d=.1); return h,a,b
 def crown():
     ch=mat('chr',(.8,.81,.85),1,.3,rv=.06); E=bpy.data.objects.new('E',None); sc.collection.objects.link(E); ac=coral(1.2); R=2.7; t='LACOURONNE'; pos=[-1.3,-.35]+[1+i*1.0 for i in range(8)]

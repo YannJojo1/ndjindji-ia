@@ -24,7 +24,7 @@ def wm():
         for x in range(-600+(j%2)*330,S,660): d.text((x,y),'Yann Junior NGOUBOU',font=f,fill=33)  # 13 %
     m=o.rotate(30,Image.BICUBIC).crop(((S-W)//2,(S-H)//2,(S+W)//2,(S+H)//2)); w=Image.new('RGBA',(W,H),(255,255,255,0)); w.putalpha(m); w.save('wm.png')
 def enc():
-    wm(); X='-r 30 -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart'.split()
+    wm(); X='-r 30 -c:v libx264 -preset fast -crf 19 -maxrate 15M -bufsize 30M -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart'.split()
     I='ffmpeg -y -v error -framerate 30 -i pf/%04d.jpg -i mix.wav'.split(); c='scale=out_color_matrix=bt709:out_range=tv,format=yuv420p'
     subprocess.run(I+['-vf',c]+X+['DJOROBITE_StreetIcon_original.mp4'],check=True)
     subprocess.run(I+['-i','wm.png','-filter_complex',f'[0:v]format=gbrp[a];[a][2:v]overlay=format=gbrp,{c}[v]','-map','[v]','-map','1:a']+X+['DJOROBITE_StreetIcon_filigrane.mp4'],check=True)
